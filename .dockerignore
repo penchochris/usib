@@ -1,0 +1,14 @@
+node_modules
+.turbo
+dist
+build
+.next
+out
+.git
+.vscode
+.idea
+*.log
+.env
+.env.local
+README.md
+*.md

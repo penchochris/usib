@@ -1,0 +1,60 @@
+services:
+  # MongoDB
+  mongodb:
+    image: mongo:8
+    container_name: qbit-monitor-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=qbittorrent_monitor
+    restart: unless-stopped
+    networks:
+      - qbit-network
+
+  # App (Frontend + Backend)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qbit-monitor-app
+    ports:
+      - "80:80"      # Frontend (Nginx)
+      - "3000:3000"  # Backend API
+    environment:
+      # qBittorrent
+      - QBIT_URL=http://host.docker.internal:8080
+      - QBIT_USER=admin
+      - QBIT_PASS=adminadmin
+      
+      # Monitor
+      - MIN_SPEED=1048576
+      - TIME_THRESHOLD=60
+      - CHECK_INTERVAL=10
+      - BAN_TIME=0
+      
+      # Filtros de categorías
+      # - INCLUDE_CATEGORIES=radarr,sonarr
+      
+      # MongoDB
+      - MONGO_URL=mongodb://mongodb:27017
+      - MONGO_DB=qbittorrent_monitor
+      
+      # Server
+      - PORT=3000
+      - AUTO_START=true
+      - TZ=Europe/Madrid
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+    networks:
+      - qbit-network
+
+networks:
+  qbit-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local
